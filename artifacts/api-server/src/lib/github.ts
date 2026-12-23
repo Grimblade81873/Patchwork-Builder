@@ -1,5 +1,8 @@
 import { ReplitConnectors } from "@replit/connectors-sdk";
-export const connectors = new ReplitConnectors();
+let _connectors: ReplitConnectors | null = null;
+function getConnectors() {
+  return (_connectors ??= new ReplitConnectors());
+}
 export class ServiceError extends Error {
   constructor(message: string, public status = 422) { super(message); }
 }
@@ -11,7 +14,7 @@ export async function github(path: string, options: {method?: string; body?: unk
         headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
         signal: AbortSignal.timeout(12000),
       })
-    : connectors.proxy("github-source-control", path, { ...options, headers: { Accept: "application/vnd.github+json" } }));
+    : getConnectors().proxy("github-source-control", path, { ...options, headers: { Accept: "application/vnd.github+json" } }));
   if (!response.ok) throw new ServiceError(
     response.status === 404 ? "Repository, branch or source file not found. Check the path and GitHub access."
       : response.status === 401 || response.status === 403 ? "GitHub access denied or rate limited. Check your connection and repository permissions."

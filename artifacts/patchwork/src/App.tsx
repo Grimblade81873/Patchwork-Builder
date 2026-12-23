@@ -6,7 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Dashboard from '@/pages/dashboard';
 import { StartupIntro } from '@/components/startup-intro';
-import { AuthShell, SignInPage, SignUpPage } from "@/components/auth-shell";
+import { AuthShell, SignInPage, SignUpPage, isClerkConfigured } from "@/components/auth-shell";
 import { useUser } from "@clerk/react";
 import {
   Route,
@@ -34,9 +34,13 @@ function Router() {
   );
 }
 
-function Home() {
+function ClerkHome() {
   const { isSignedIn } = useUser();
   return isSignedIn ? <Redirect to="/dashboard" /> : <Dashboard />;
+}
+
+function Home() {
+  return isClerkConfigured ? <ClerkHome /> : <Dashboard />;
 }
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {

@@ -35,9 +35,15 @@ app.use(express.json({
   verify: (req, _res, buf) => { (req as typeof req & { rawBody?: Buffer }).rawBody = Buffer.from(buf); },
 }));
 app.use(express.urlencoded({ extended: true }));
-app.use(clerkMiddleware((req) => ({
+const clerk = clerkMiddleware((req) => ({
   publishableKey: publishableKeyFromHost(getClerkProxyHost(req) ?? "", process.env.CLERK_PUBLISHABLE_KEY),
-})));
+}));
+app.use((req, res, next) => {
+  if (!process.env.CLERK_SECRET_KEY) return next();
+  const publishableKey = publishableKeyFromHost(getClerkProxyHost(req) ?? "", process.env.CLERK_PUBLISHABLE_KEY);
+  if (!publishableKey) return next();
+  return clerk(req, res, next);
+});
 
 app.use("/api", router);
 app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {

@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+export const isClerkConfigured = Boolean(clerkPubKey);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const stripBase = (path: string) => basePath && path.startsWith(basePath) ? path.slice(basePath.length) || "/" : path;
@@ -43,6 +44,7 @@ function AuthCache() {
 }
 export function AuthShell({ children }: { children: ReactNode }) {
   const [, setLocation] = useLocation();
+  if (!isClerkConfigured) return <>{children}</>;
   return <ClerkProvider publishableKey={clerkPubKey} proxyUrl={clerkProxyUrl} appearance={appearance}
     signInUrl={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`}
     localization={{ signIn: { start: { title: "Verify your identity", subtitle: "Sign in to request administrator-only Patchwork merges" } },
@@ -52,19 +54,35 @@ export function AuthShell({ children }: { children: ReactNode }) {
   </ClerkProvider>;
 }
 export function SignInPage() {
+  if (!isClerkConfigured) {
+    return <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
+      <p className="text-sm text-zinc-300">Admin authentication is not configured in this deployment.</p>
+      <Link href="/" className="text-sm text-cyan-300" data-testid="link-auth-home">Back to Patchwork</Link>
+    </div>;
+  }
   return <div className="min-h-screen flex flex-col items-center justify-center gap-5 p-4"><Link href="/" className="text-sm text-cyan-300" data-testid="link-auth-home">Back to Patchwork</Link>
     <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={`${basePath}/dashboard`} />
   </div>;
 }
 export function SignUpPage() {
+  if (!isClerkConfigured) {
+    return <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
+      <p className="text-sm text-zinc-300">Admin authentication is not configured in this deployment.</p>
+      <Link href="/" className="text-sm text-cyan-300" data-testid="link-signup-home">Back to Patchwork</Link>
+    </div>;
+  }
   return <div className="min-h-screen flex flex-col items-center justify-center gap-5 p-4"><Link href="/" className="text-sm text-cyan-300" data-testid="link-signup-home">Back to Patchwork</Link>
     <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} fallbackRedirectUrl={`${basePath}/dashboard`} />
   </div>;
 }
-export function AuthControls() {
+function ClerkAuthControls() {
   const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
   if (!isLoaded) return <span className="text-xs text-zinc-500">Checking session…</span>;
   return user ? <button data-testid="button-sign-out" onClick={() => signOut({ redirectUrl: basePath || "/" })} className="text-xs text-zinc-400 hover:text-cyan-300">Sign out</button>
     : <Link href="/sign-in" data-testid="link-sign-in" className="text-xs text-cyan-300">Admin sign in</Link>;
+}
+export function AuthControls() {
+  if (!isClerkConfigured) return <span className="text-xs text-zinc-500">Auth unconfigured</span>;
+  return <ClerkAuthControls />;
 }
