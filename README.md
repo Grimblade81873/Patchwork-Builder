@@ -2,6 +2,8 @@
 
 **incident → evidence → patch**
 
+**Live Prototype:** https://patchwork-builder.vercel.app
+
 Patchwork turns a production stack trace into an evidence-backed diagnosis, a proposed code change, and a reviewable GitHub pull request. It combines Sentry-style incident intake, GitHub source and commit history, Gemini analysis, generated regression-test suggestions, and a persistent incident dashboard.
 
 > **Hackathon demo:** the dashboard includes three clearly labeled synthetic crashes (React, Python, and Node.js). “Load into Analyzer” copies a mock trace into the analyzer; it does not send anything to Gemini until you click **Analyze & diagnose incident**. Analysis uses your selected repository and may use AI credits. Mock incidents are not actual production reports.
