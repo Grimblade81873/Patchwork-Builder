@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "pnpm install",
-  "buildCommand": "pnpm --filter @workspace/patchwork run build",
+  "buildCommand": "pnpm --filter @workspace/patchwork run build && pnpm --filter @workspace/api-server run build:vercel",
   "outputDirectory": "artifacts/patchwork/dist/public",
   "rewrites": [
     {

@@ -7,6 +7,7 @@
     "merge-admin": "esbuild src/admin/merge-access.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/merge-access.mjs && node dist/merge-access.mjs",
     "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
     "build": "node ./build.mjs",
+    "build:vercel": "node ./build-vercel.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "esbuild src/lib/guardrails.test.ts src/lib/auto-merge.test.ts src/lib/merge-authorization.test.ts ../patchwork/src/lib/pr-status.test.ts --bundle --platform=node --format=cjs --external:pg-native --outdir=dist/tests --outbase=.. --out-extension:.js=.cjs && NODE_ENV=production node --test dist/tests/api-server/src/lib/guardrails.test.cjs dist/tests/api-server/src/lib/auto-merge.test.cjs dist/tests/api-server/src/lib/merge-authorization.test.cjs dist/tests/patchwork/src/lib/pr-status.test.cjs"
